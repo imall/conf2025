@@ -1,0 +1,7 @@
+###
+
+# curl http://localhost:5003/test-logs
+GET http://localhost:5003/test-logs
+
+###
+

@@ -1,0 +1,37 @@
+// Grafana Alloy configuration for additional telemetry processing
+// This is optional and can be used for advanced log processing
+
+otelcol.receiver.otlp "default" {
+  grpc {
+    endpoint = "0.0.0.0:4317"
+  }
+  http {
+    endpoint = "0.0.0.0:4318"
+  }
+
+  output {
+    logs    = [otelcol.processor.batch.default.input]
+    metrics = [otelcol.processor.batch.default.input]
+    traces  = [otelcol.processor.batch.default.input]
+  }
+}
+
+otelcol.processor.batch "default" {
+  output {
+    logs    = [otelcol.exporter.loki.default.input]
+    metrics = [otelcol.exporter.prometheus.default.input]
+    traces  = [otelcol.exporter.logging.default.input]
+  }
+}
+
+otelcol.exporter.loki "default" {
+  endpoint = "http://loki:3100/loki/api/v1/push"
+}
+
+otelcol.exporter.prometheus "default" {
+  endpoint = "0.0.0.0:8889"
+}
+
+otelcol.exporter.logging "default" {
+  verbosity = "normal"
+}
