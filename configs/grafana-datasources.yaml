@@ -21,6 +21,16 @@ datasources:
     version: 1
     editable: false
 
+  - name: Tempo
+    type: tempo
+    access: proxy
+    url: http://tempo:3200
+    basicAuth: false
+    isDefault: false
+    version: 1
+    editable: false
+    uid: tempo
+
   - name: OTEL-Collector-Metrics
     type: prometheus
     access: proxy

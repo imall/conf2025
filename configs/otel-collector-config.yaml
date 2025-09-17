@@ -40,6 +40,12 @@ exporters:
   prometheus:
     endpoint: "0.0.0.0:8889"
 
+  # Tempo exporter for traces
+  tempo:
+    endpoint: http://tempo:4317
+    tls:
+      insecure: true
+
   # Debug exporter for troubleshooting
   debug:
     verbosity: normal
@@ -59,6 +65,6 @@ service:
     traces:
       receivers: [otlp]
       processors: [resource, batch]
-      exporters: [debug]
+      exporters: [tempo, debug]
 
   extensions: []
