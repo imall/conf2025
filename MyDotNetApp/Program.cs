@@ -1,51 +1,17 @@
-using OpenTelemetry.Exporter;
-using OpenTelemetry.Logs;
-using OpenTelemetry.Metrics;
-using OpenTelemetry.Resources;
-using OpenTelemetry.Trace;
+using MyDotNetApp.Extensions;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddOpenApi();
 
-// 設定 OpenTelemetry
-builder.Services.AddOpenTelemetry()
-    .ConfigureResource(resource => resource
-        .AddService("my-dotnet-app", "1.0.0")
-        .AddAttributes(new Dictionary<string, object>
-        {
-            ["environment"] = "development",
-            ["team"] = "backend"
-        }))
-    .WithTracing(tracing => tracing
-        .AddAspNetCoreInstrumentation()
-        .AddHttpClientInstrumentation()
-        .AddOtlpExporter(options =>
-        {
-            options.Endpoint = new Uri("http://localhost:4317");
-            options.Protocol = OtlpExportProtocol.Grpc;
-        }))
-    .WithMetrics(metrics => metrics
-        .AddAspNetCoreInstrumentation()
-        .AddHttpClientInstrumentation()
-        .AddOtlpExporter(options =>
-        {
-            options.Endpoint = new Uri("http://localhost:4317");
-            options.Protocol = OtlpExportProtocol.Grpc;
-        }));
+// 設定 OpenTelemetry - 使用統一配置
+builder.Services.AddOpenTelemetryWithConfiguration(builder.Configuration);
 
-// 設定日誌記錄
+// 設定日誌記錄 - 使用統一配置
 builder.Logging.ClearProviders();
 builder.Logging.AddConsole();
-builder.Logging.AddOpenTelemetry(options =>
-{
-    options.AddOtlpExporter(otlpOptions =>
-    {
-        otlpOptions.Endpoint = new Uri("http://localhost:4318/v1/logs");
-        otlpOptions.Protocol = OtlpExportProtocol.HttpProtobuf;
-    });
-});
+builder.Logging.AddOpenTelemetryWithConfiguration(builder.Configuration);
 
 var app = builder.Build();
 
